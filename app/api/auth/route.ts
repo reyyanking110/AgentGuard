@@ -25,10 +25,14 @@ export async function POST(request: Request) {
     if (!body.email || !body.password) throw new HttpError(400, "INVALID_CREDENTIALS", "Email and password are required.");
 
     if (body.action === "sign-up") {
+      const origin = new URL(request.url).origin;
       const { data, error } = await supabase.auth.signUp({
         email: body.email,
         password: body.password,
-        options: { data: { full_name: body.fullName || "" } },
+        options: {
+          data: { full_name: body.fullName || "" },
+          emailRedirectTo: `${origin}/auth/callback`,
+        },
       });
       if (error) throw new HttpError(400, "SIGNUP_FAILED", error.message);
       return NextResponse.json({
